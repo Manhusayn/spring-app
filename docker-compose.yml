@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  application:
+    build: .
+    image: spring-boot-mysql-app
+    container_name: spring-container
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      mysqldb:
+        condition: service_healthy
+
+    restart: on-failure
+
+    networks:
+      - docker-mysql
+
+  mysqldb:
+    image: mysql:8.0
+    container_name: mysqldb-container
+
+    ports:
+      - "3306:3306"
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: test
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 5
+
+    networks:
+      - docker-mysql
+
+networks:
+  docker-mysql:
